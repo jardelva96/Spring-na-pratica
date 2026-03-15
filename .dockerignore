@@ -1,0 +1,11 @@
+# Arquivos desnecessários no build Docker
+target/
+.git/
+.github/
+.idea/
+*.iml
+*.md
+docs/
+scripts/
+.env
+.gitignore

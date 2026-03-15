@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+             https://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+    <modelVersion>4.0.0</modelVersion>
+
+    <!--
+        PARENT DO SPRING BOOT
+        ─────────────────────────────────────────────────────────────────────
+        Ao herdar do spring-boot-starter-parent, seu projeto recebe:
+          - Versões gerenciadas de todas as dependências Spring (sem precisar
+            especificar versão em cada <dependency>)
+          - Plugin do Maven pré-configurado para gerar o JAR executável
+          - Configurações de encoding, Java version, etc.
+    -->
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.3.0</version>
+        <relativePath/>
+    </parent>
+
+    <!-- Identidade do projeto -->
+    <groupId>com.apostila</groupId>
+    <artifactId>users-api</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <name>users-api</name>
+    <description>API de Cadastro de Usuários — Apostila Spring Boot na Prática</description>
+
+    <properties>
+        <java.version>21</java.version>
+        <!-- Versão do Springdoc gerenciada aqui para fácil atualização -->
+        <springdoc.version>2.6.0</springdoc.version>
+    </properties>
+
+    <dependencies>
+
+        <!-- ─── WEB / REST ──────────────────────────────────────────────
+             Inclui: Spring MVC, Tomcat embutido, Jackson (JSON)
+             Sem isso não temos endpoints HTTP nem serialização JSON       -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+
+        <!-- ─── JPA / HIBERNATE ────────────────────────────────────────
+             Inclui: Spring Data JPA, Hibernate (implementação JPA),
+             HikariCP (pool de conexões)
+             Responsável por salvar/buscar objetos Java no banco         -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+
+        <!-- ─── DRIVER DO POSTGRESQL ───────────────────────────────────
+             scope=runtime: só é necessário em tempo de execução,
+             não em compilação. O Spring usa via reflection.             -->
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!-- ─── FLYWAY ─────────────────────────────────────────────────
+             Controla versões do schema do banco via arquivos .sql
+             Executa automaticamente as migrations ao iniciar a app      -->
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-core</artifactId>
+        </dependency>
+        <!-- Suporte específico para PostgreSQL no Flyway 10+            -->
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-database-postgresql</artifactId>
+        </dependency>
+
+        <!-- ─── BEAN VALIDATION ────────────────────────────────────────
+             Inclui: Hibernate Validator (implementação do Jakarta
+             Validation). Habilita @NotBlank, @Email, @Size, etc.       -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+
+        <!-- ─── SPRING SECURITY ────────────────────────────────────────
+             Usado aqui principalmente pelo BCryptPasswordEncoder.
+             A autenticação completa (JWT) é o próximo passo.           -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+
+        <!-- ─── SWAGGER / OPENAPI ──────────────────────────────────────
+             Gera documentação interativa em /swagger-ui.html
+             e especificação JSON em /v3/api-docs                       -->
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+            <version>${springdoc.version}</version>
+        </dependency>
+
+        <!-- ─── DEVTOOLS ───────────────────────────────────────────────
+             Hot reload: reinicia a app automaticamente ao salvar código.
+             optional=true: não é incluído no JAR de produção.          -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-devtools</artifactId>
+            <scope>runtime</scope>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- ─── TESTES ─────────────────────────────────────────────────
+             Inclui: JUnit 5, Mockito, AssertJ, MockMvc, Spring Test
+             scope=test: só disponível durante os testes, não no JAR    -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- Suporte a testes com Spring Security (MockMvc + segurança)  -->
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!--
+                Plugin do Spring Boot para Maven
+                Permite: ./mvnw spring-boot:run
+                Gera: JAR executável com Tomcat embutido
+            -->
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>

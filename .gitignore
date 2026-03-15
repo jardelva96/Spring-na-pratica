@@ -1,0 +1,45 @@
+# ── Maven ──────────────────────────────────────────────────────────────────
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# ── IntelliJ IDEA ──────────────────────────────────────────────────────────
+.idea/
+*.iws
+*.iml
+*.ipr
+out/
+.idea_modules/
+
+# ── Eclipse ────────────────────────────────────────────────────────────────
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+# ── VS Code ────────────────────────────────────────────────────────────────
+.vscode/
+
+# ── Sistema Operacional ────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+*.swp
+
+# ── Variáveis de ambiente ─────────────────────────────────────────────────
+# NUNCA commite arquivos com senhas!
+.env
+.env.local
+.env.production
+*.env
+
+# ── Logs ──────────────────────────────────────────────────────────────────
+*.log
+logs/
+
+# ── Docker ────────────────────────────────────────────────────────────────
+# Volume data (se usar bind mounts locais)
+postgres-data/

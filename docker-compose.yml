@@ -1,0 +1,67 @@
+version: "3.8"
+
+# ─────────────────────────────────────────────────────────────────────────────
+#  DOCKER COMPOSE — users-api
+#  Orquestra dois serviços: PostgreSQL (banco) e a aplicação Spring Boot
+#
+#  Comandos úteis:
+#    docker compose up -d              → sobe tudo em background
+#    docker compose up --build -d      → reconstrói a imagem da app e sobe
+#    docker compose logs -f app        → acompanha logs da aplicação
+#    docker compose logs -f postgres   → acompanha logs do banco
+#    docker compose down               → para e remove containers
+#    docker compose down -v            → para, remove containers E volumes
+#    docker compose ps                 → lista containers e status
+# ─────────────────────────────────────────────────────────────────────────────
+
+services:
+
+  # ── BANCO DE DADOS ───────────────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine           # Alpine = versão leve (~80MB vs ~400MB)
+    container_name: users-db
+    environment:
+      POSTGRES_DB: usersdb              # nome do banco criado na inicialização
+      POSTGRES_USER: postgres           # usuário administrador
+      POSTGRES_PASSWORD: postgres       # senha (altere em produção!)
+    ports:
+      - "5432:5432"                     # formato: porta_host:porta_container
+    volumes:
+      # Volume nomeado: persiste os dados mesmo após 'docker compose down'
+      # Sem isso, ao parar o container todos os dados são perdidos!
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      # Verifica se o PostgreSQL está pronto para aceitar conexões
+      # O container da app só sobe depois que este check passar
+      test: ["CMD-SHELL", "pg_isready -U postgres -d usersdb"]
+      interval: 10s     # verifica a cada 10 segundos
+      timeout: 5s       # aguarda 5 segundos pela resposta
+      retries: 5        # tenta 5 vezes antes de marcar como unhealthy
+      start_period: 30s # aguarda 30s antes de começar os checks
+
+  # ── APLICAÇÃO SPRING BOOT ────────────────────────────────────────────────
+  app:
+    build:
+      context: .              # usa o Dockerfile na raiz do projeto
+      dockerfile: Dockerfile
+    container_name: users-api
+    ports:
+      - "8080:8080"
+    environment:
+      # Sobrescreve os valores padrão do application.properties
+      # Dentro do Docker Compose, "postgres" é o hostname do banco
+      # (nome do serviço acima), não "localhost"!
+      DB_URL: jdbc:postgresql://postgres:5432/usersdb
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      SPRING_PROFILES_ACTIVE: prod
+    depends_on:
+      postgres:
+        condition: service_healthy      # espera o healthcheck do banco passar
+
+# ── VOLUMES ──────────────────────────────────────────────────────────────────
+volumes:
+  postgres_data:
+    # Volume gerenciado pelo Docker — persiste em /var/lib/docker/volumes/
+    # Use: docker volume ls    → para listar
+    # Use: docker volume rm    → para remover manualmente
